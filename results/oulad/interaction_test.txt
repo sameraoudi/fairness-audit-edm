@@ -1,0 +1,17 @@
+OULAD baseline (XGBoost, student-disjoint split seed 42)
+Test rows: 4892; with known gender and SES: 4730; actual positives among those (regression N): 2199
+Model: logit(correctly identified) ~ Female + Low_SES + Female x Low_SES
+
+            term    beta     SE       z      p  CI95_low  CI95_high
+           const  2.1264 0.1037 20.4972 0.0000    1.9231     2.3297
+          Female -0.5549 0.1382 -4.0161 0.0001   -0.8257    -0.2841
+         Low_SES -0.3475 0.2360 -1.4724 0.1409   -0.8102     0.1151
+Female_x_Low_SES -0.2795 0.2981 -0.9376 0.3484   -0.8637     0.3047
+
+     g    s   n    TPR
+Female High 843 0.8280
+Female  Low 200 0.7200
+  Male High 976 0.8934
+  Male  Low 180 0.8556
+
+LR test p = 6.45e-09; pseudo-R2 = 0.0220

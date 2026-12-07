@@ -1,119 +1,110 @@
 #!/usr/bin/env python3
 """
 Script Name   : preprocess_oulad.py
-Description   : Preprocessing pipeline for the Open University Learning Analytics
-                Dataset (OULAD). Transforms raw OULAD CSV files into a unified,
-                machine-learning-ready format compatible with both classical
-                models (e.g., XGBoost) and deep learning models (e.g., TabNet).
+Description   : Preprocessing pipeline (v2) for the Open University Learning
+                Analytics Dataset (OULAD).
 
-                The script performs:
-                - Feature engineering from VLE and assessment data
-                - Leakage-aware aggregation (explicit exclusion of exams)
-                - Harmonization of features across datasets
-                - Separation of features, targets, and sensitive attributes
-                - Encoding, scaling, and metadata generation for TabNet
+                v2 changes (manuscript revision, Education Sciences):
+                - NO scaler or imputer is fit here. Features are exported raw;
+                  imputation and scaling are fit on the training fold only
+                  (src/splitting.py::FoldPreprocessor).
+                - id_student / code_module / code_presentation are exported to
+                  ids.csv so that splits can be student-disjoint.
+                - sensitive.csv gains ses_binary (Low = IMD 0-20%, High = IMD
+                  20-100%, Unknown = missing IMD).
+                - Outputs go to data/processed_v2/oulad/ so the v1 artifacts in
+                  data/processed/ (used by the legacy models and the
+                  experiments/ reference scripts) are left untouched.
+
 Input Data    : data/raw/oulad/
-                - studentInfo.csv
-                - studentVle.csv
-                - studentAssessment.csv
-                - assessments.csv
+                - studentInfo.csv, studentVle.csv, studentAssessment.csv,
+                  assessments.csv
 
-Outputs       : data/processed/oulad/
-                - X.csv                  (feature matrix)
-                - y.csv                  (binary target variable)
-                - sensitive.csv          (protected attributes)
-                - feature_metadata.json  (TabNet metadata)
+Outputs       : data/processed_v2/oulad/
+                - X.csv          3 raw features (see FEATURES below)
+                - y.csv          1 = Pass/Distinction, 0 = Fail/Withdrawn
+                - sensitive.csv  gender, ses_quintile, ses_binary, age_band, disability
+                - ids.csv        id_student, code_module, code_presentation
+                                 (row-aligned with X/y/sensitive)
+                - feature_metadata.json
 
-Preprocessors : models/preprocessors/oulad/
-                - scaler.pkl
-                - labelenc_<col>.pkl (if applicable)
-                - encoders.pkl
+Features (3)  :
+  prior_education    highest_education mapped ordinally 0..4, unknown -> 5
+  engagement_level   total VLE clicks in the module presentation; registrations
+                     with no VLE records are set to 0 clicks (a definitional
+                     value, not a statistical imputation)
+  assessment_signal  weight-averaged score on NON-EXAM assessments (TMA/CMA).
+                     TEMPORAL SCOPE: aggregated over the WHOLE presentation,
+                     i.e. it uses assessment results available only by the end
+                     of the course. Models using it are end-of-course
+                     classifiers, not early-warning predictors. Missing values
+                     (no non-exam submissions) are left as NaN and median-imputed
+                     per training fold downstream.
+
+imd_band is NOT a feature; it defines the sensitive SES attributes only.
 
 Author        : Dr. Samer Aoudi
 Affiliation   : Higher Colleges of Technology (HCT), UAE
-Role          : Assistant Professor & Division Chair (CIS)
-Email         : cybsersecurity@sameraoudi.com
 ORCID         : 0000-0003-3887-0119
-
-Created On    : 2025-Dec-10
-
-License       : MIT License (recommended for research reproducibility)
-Citation      : If you use this code in academic work, please cite the
-                corresponding publication or acknowledge the author.
-
-Notes        :
-- Designed for fairness-aware learning pipelines.
-- Sensitive attributes are strictly excluded from X.
-- Exam scores are excluded to prevent target leakage.
-- Deterministic and reproducible assuming fixed random seeds downstream.
-
-Dependencies :
-- Python >= 3.9
-- pandas, numpy, scikit-learn
-
+Created On    : 2025-Dec-10  (v2 revision 2026-Dec)
+License       : MIT License
 """
 
 from __future__ import annotations
 
 import json
-import pickle
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
 
-# ---------------------------
-# Config & Constants
-# ---------------------------
 RAW_DIR = Path("data/raw/oulad")
-OUT_DIR = Path("data/processed/oulad")
-PP_DIR = Path("models/preprocessors/oulad")
+OUT_DIR = Path("data/processed_v2/oulad")
 
-# Strict Ordinal Mapping for Education (Low -> High)
+FEATURES = ["prior_education", "engagement_level", "assessment_signal"]
+KEYS = ["id_student", "code_module", "code_presentation"]
+
+# Strict ordinal mapping for education (Low -> High); unknown -> 5
 EDUCATION_MAP = {
     "No Formal quals": 0,
     "Lower Than A Level": 1,
     "A Level or Equivalent": 2,
     "HE Qualification": 3,
-    "Post Graduate Qualification": 4
+    "Post Graduate Qualification": 4,
 }
 
-# ---------------------------
-# Helpers
-# ---------------------------
-
-def ensure_dirs() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    PP_DIR.mkdir(parents=True, exist_ok=True)
 
 def read_csv_required(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"Missing required file: {path}")
     return pd.read_csv(path)
 
-def imd_to_ses_quintile(imd: str) -> int:
-    """
-    Parse IMD_Band into quintiles (0..4).
-    Unknown -> -1 (to be handled later or treated as category).
-    """
+
+def imd_to_ses_quintile(imd) -> int:
+    """IMD band -> quintile 0..4 (0 = most deprived, 0-20%); unknown -> -1."""
     if pd.isna(imd):
         return -1
     s = str(imd).strip()
     if "unknown" in s.lower():
         return -1
-    
-    # Extract "0" from "0-10%"
     try:
-        left = s.split("-")[0].replace("%", "").strip()
-        decile_start = int(left)  # 0, 10, ... 90
-        # Map 0-20 -> 0, 20-40 -> 1, etc.
+        decile_start = int(s.split("-")[0].replace("%", "").strip())
         return int(np.clip(decile_start // 20, 0, 4))
-    except Exception:
+    except ValueError:
         return -1
 
-def final_result_to_target(fr: str) -> float:
+
+def ses_quintile_to_binary(q: int) -> str:
+    """Low = IMD 0-20% (quintile 0); High = quintiles 1-4; Unknown = -1."""
+    if q == 0:
+        return "Low"
+    if 1 <= q <= 4:
+        return "High"
+    return "Unknown"
+
+
+def final_result_to_target(fr) -> float:
+    """Positive class = success: Pass or Distinction -> 1; Fail or Withdrawn -> 0."""
     if pd.isna(fr):
         return np.nan
     s = str(fr).strip().lower()
@@ -123,203 +114,86 @@ def final_result_to_target(fr: str) -> float:
         return 0.0
     return np.nan
 
-def weighted_assessment_signal(
-    student_assess: pd.DataFrame, assess: pd.DataFrame
-) -> pd.DataFrame:
-    """
-    Calculates weighted average of assignments, STRICTLY EXCLUDING EXAMS 
-    to prevent target leakage.
-    """
-    sa = student_assess.copy()
-    a = assess.copy()
 
-    # CRITICAL: Filter out Exams
-    a = a[a["assessment_type"] != "Exam"].copy()
+def weighted_assessment_signal(student_assess: pd.DataFrame, assess: pd.DataFrame) -> pd.DataFrame:
+    """Weighted mean score over NON-EXAM assessments for the whole presentation.
 
-    # Merge weights
-    merged = sa.merge(
+    Exams are excluded to avoid direct target leakage. Note the temporal scope:
+    every TMA/CMA in the presentation is included, so this is end-of-course
+    information (see module docstring).
+    """
+    a = assess[assess["assessment_type"] != "Exam"].copy()
+    merged = student_assess.merge(
         a[["id_assessment", "code_module", "code_presentation", "weight"]],
-        on="id_assessment",
-        how="inner"  # Inner join drops assessments that were Exams (since we filtered 'a')
-    )
-
+        on="id_assessment", how="inner")
     merged["weight"] = pd.to_numeric(merged["weight"], errors="coerce").fillna(0.0)
     merged["score"] = pd.to_numeric(merged["score"], errors="coerce")
 
     def agg_fn(g: pd.DataFrame) -> pd.Series:
-        scores = g["score"]
-        weights = g["weight"]
-        
-        # If valid weights exist
+        scores, weights = g["score"], g["weight"]
         if weights.sum() > 0 and scores.notna().any():
             ws = np.nansum(scores.values * weights.values)
             wsum = np.nansum(weights.values * (~scores.isna()).values.astype(float))
             val = ws / wsum if wsum > 0 else np.nan
         else:
-            # Fallback to mean if no weights (some courses are 100% exam)
-            val = scores.mean()
+            val = scores.mean()  # courses whose non-exam items all have weight 0
         return pd.Series({"assessment_signal": val})
 
-    out = (
-        merged.groupby(["id_student", "code_module", "code_presentation"], dropna=False)
-        .apply(agg_fn)
-        .reset_index()
-    )
-    return out
+    return merged.groupby(KEYS, dropna=False).apply(agg_fn).reset_index()
+
 
 def vle_engagement(student_vle: pd.DataFrame) -> pd.DataFrame:
-    """Sum of clicks per student/module."""
     sv = student_vle.copy()
-    sv["sum_click"] = pd.to_numeric(sv.get("sum_click"), errors="coerce")
-    out = (
-        sv.groupby(["id_student", "code_module", "code_presentation"], dropna=False)["sum_click"]
-        .sum(min_count=1)
-        .reset_index()
-        .rename(columns={"sum_click": "engagement_level"})
-    )
-    return out
+    sv["sum_click"] = pd.to_numeric(sv["sum_click"], errors="coerce")
+    return (sv.groupby(KEYS, dropna=False)["sum_click"].sum(min_count=1)
+            .reset_index().rename(columns={"sum_click": "engagement_level"}))
 
-def fit_scaler(
-    X: pd.DataFrame, numeric_cols: List[str], pp_dir: Path
-) -> Tuple[pd.DataFrame, StandardScaler]:
-    X_out = X.copy()
-    scaler = StandardScaler()
-    if numeric_cols:
-        X_out[numeric_cols] = scaler.fit_transform(X_out[numeric_cols].values)
-    
-    with open(pp_dir / "scaler.pkl", "wb") as f:
-        pickle.dump(scaler, f)
-    return X_out, scaler
-
-def build_tabnet_metadata(
-    numerical_cols: List[str],
-    categorical_cols: List[str],
-    cat_dims: Dict[str, int],
-    final_col_order: List[str]
-) -> Dict:
-    cat_idxs = [final_col_order.index(c) for c in categorical_cols]
-    cat_dims_list = [cat_dims[c] for c in categorical_cols]
-    return {
-        "numerical_columns": numerical_cols,
-        "categorical_columns": categorical_cols,
-        "cat_idxs": cat_idxs,
-        "cat_dims": cat_dims_list,
-    }
-
-# ---------------------------
-# Main Pipeline
-# ---------------------------
 
 def main() -> None:
-    ensure_dirs()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     print("[OULAD] Loading raw data...")
-    
-    # Load Data
     s_info = read_csv_required(RAW_DIR / "studentInfo.csv")
     s_vle = read_csv_required(RAW_DIR / "studentVle.csv")
     s_assess = read_csv_required(RAW_DIR / "studentAssessment.csv")
     assess = read_csv_required(RAW_DIR / "assessments.csv")
 
-    # Feature Engineering
     print("[OULAD] Engineering features...")
-    eng = vle_engagement(s_vle)
-    assess_sig = weighted_assessment_signal(s_assess, assess)
+    df = (s_info
+          .merge(vle_engagement(s_vle), on=KEYS, how="left")
+          .merge(weighted_assessment_signal(s_assess, assess), on=KEYS, how="left"))
 
-    # Merge
-    df = s_info.merge(
-        eng, on=["id_student", "code_module", "code_presentation"], how="left"
-    ).merge(
-        assess_sig, on=["id_student", "code_module", "code_presentation"], how="left"
-    )
-
-    # ---------------------------
-    # Harmonization & Mapping
-    # ---------------------------
-    
-    # 1. Target (y)
+    # Target
     df["y"] = df["final_result"].map(final_result_to_target)
-    df = df.dropna(subset=["y"]).copy()
+    df = df.dropna(subset=["y"]).reset_index(drop=True)
     df["y"] = df["y"].astype(int)
 
-    # 2. Sensitive Attributes
-    # Gender (Normalize)
+    # Sensitive attributes (never in X)
     df["gender"] = df["gender"].astype(str).str.strip().map({"M": "0", "F": "1"}).fillna("Unknown")
-    
-    # SES Quintile (0-4)
     df["ses_quintile"] = df["imd_band"].map(imd_to_ses_quintile)
-    # Filter unknowns for SES if needed, or keep as -1
-    
-    # Age Band
+    df["ses_binary"] = df["ses_quintile"].map(ses_quintile_to_binary)
     df["age_band"] = df["age_band"].astype(str)
-    
-    # Disability (Unified: 1=Yes, 0=No)
     df["disability"] = df["disability"].map({"Y": 1, "N": 0}).fillna(0).astype(int)
 
-    # 3. Features (X)
-    # Prior Education (Ordinal Map)
-    df["prior_education"] = df["highest_education"].map(EDUCATION_MAP).fillna(-1).astype(int)
-    
-    # Engagement & Assessment (Numeric)
-    df["engagement_level"] = pd.to_numeric(df["engagement_level"], errors="coerce").fillna(0)
-    # Impute missing assessment with Median (conservative) or -1? 
-    # Standard practice: Median imputation
-    median_assess = df["assessment_signal"].median()
-    df["assessment_signal"] = df["assessment_signal"].fillna(median_assess)
+    # Features: raw, unscaled. No data-dependent imputation here.
+    df["prior_education"] = df["highest_education"].map(EDUCATION_MAP).fillna(5).astype(int)
+    df["engagement_level"] = pd.to_numeric(df["engagement_level"], errors="coerce").fillna(0.0)
+    df["assessment_signal"] = pd.to_numeric(df["assessment_signal"], errors="coerce")  # NaN kept
 
-    # ---------------------------
-    # Splits
-    # ---------------------------
-    
-    # Sensitive DataFrame (Include disability for OULAD specific audit)
-    sensitive_cols = ["gender", "ses_quintile", "age_band", "disability"]
-    sensitive = df[sensitive_cols].copy()
-
-    # X DataFrame (Feature Matrix)
-    # NOTE: prior_education is IN X as a feature, but NOT in sensitive (for debiasing purposes)
-    # unless you want to debias on education too.
-    feature_cols = ["prior_education", "engagement_level", "assessment_signal"]
-    X = df[feature_cols].copy()
-
-    # ---------------------------
-    # Encoding & Scaling
-    # ---------------------------
-    
-    # Categorical: prior_education is already Ordinal Ints (0-4). 
-    # We treat it as categorical for TabNet Embeddings? 
-    # Yes, typically embeddings work better for ordinal categories than treating them as linear scalars.
-    
-    cat_cols = ["prior_education"]
-    num_cols = ["engagement_level", "assessment_signal"]
-    
-    # Shift prior_education to be positive for Embedding Index (if -1 exists)
-    # If -1 (Unknown), make it a distinct class (e.g. 5)
-    X["prior_education"] = X["prior_education"].replace(-1, 5)
-    cat_dims = {"prior_education": 6} # 0..5
-
-    # Scale Numericals
-    X_final, scaler = fit_scaler(X, num_cols, PP_DIR)
-
-    # ---------------------------
-    # Save
-    # ---------------------------
-    
-    # Metadata
-    meta = build_tabnet_metadata(
-        numerical_cols=num_cols,
-        categorical_cols=cat_cols,
-        cat_dims=cat_dims,
-        final_col_order=list(X_final.columns)
-    )
-
-    print(f"[OULAD] Saving artifacts to {OUT_DIR}...")
-    X_final.to_csv(OUT_DIR / "X.csv", index=False)
+    df[FEATURES].to_csv(OUT_DIR / "X.csv", index=False)
     df[["y"]].to_csv(OUT_DIR / "y.csv", index=False)
-    sensitive.to_csv(OUT_DIR / "sensitive.csv", index=False)
-    
+    df[["gender", "ses_quintile", "ses_binary", "age_band", "disability"]].to_csv(
+        OUT_DIR / "sensitive.csv", index=False)
+    df[KEYS].to_csv(OUT_DIR / "ids.csv", index=False)
     with open(OUT_DIR / "feature_metadata.json", "w") as f:
-        json.dump(meta, f, indent=2)
+        json.dump({"features": FEATURES,
+                   "numeric_scaled_per_fold": ["engagement_level", "assessment_signal"],
+                   "ordinal_passthrough": ["prior_education"],
+                   "missing_assessment_signal": int(df["assessment_signal"].isna().sum()),
+                   "n_rows": int(len(df)),
+                   "n_students": int(df["id_student"].nunique())}, f, indent=2)
+    print(f"[OULAD] Done: {len(df)} registrations, {df['id_student'].nunique()} students "
+          f"-> {OUT_DIR}")
 
-    print("[OULAD] Done.")
 
 if __name__ == "__main__":
     main()

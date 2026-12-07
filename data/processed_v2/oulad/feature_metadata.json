@@ -1,0 +1,17 @@
+{
+  "features": [
+    "prior_education",
+    "engagement_level",
+    "assessment_signal"
+  ],
+  "numeric_scaled_per_fold": [
+    "engagement_level",
+    "assessment_signal"
+  ],
+  "ordinal_passthrough": [
+    "prior_education"
+  ],
+  "missing_assessment_signal": 6780,
+  "n_rows": 32593,
+  "n_students": 28785
+}

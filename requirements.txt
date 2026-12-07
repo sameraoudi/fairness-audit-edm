@@ -19,10 +19,15 @@
 
 pandas>=2.0.0
 numpy>=1.24.0
-scikit-learn>=1.3.0
+scikit-learn>=1.3.0,<1.6   # xgboost 1.7.6 is incompatible with sklearn 1.6 estimator tags
 xgboost==1.7.6
 pyyaml>=6.0
-networkx 
+networkx
 matplotlib
-fairlearn 
+seaborn
+shap
+fairlearn
 torch
+scipy
+statsmodels
+tabulate

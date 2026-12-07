@@ -1,0 +1,5 @@
+cell,prior_education,engagement_level,assessment_signal,n
+Female_High,0.14938046,1.982239,1.2800276,1662
+Female_Low,0.14801627,2.070429,1.3250154,517
+Male_High,0.16464193,1.9541955,1.3027831,2045
+Male_Low,0.1573372,2.1466596,1.4262418,506

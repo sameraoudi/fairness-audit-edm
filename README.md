@@ -111,21 +111,37 @@ The script also reports the mean solver time for the combined query over 10,000 
 fairness-audit-edm/
 ├── configs/fairness_constraints.yaml   # Hyperparameters and random seed
 ├── scripts/
-│   ├── preprocess/                     # preprocess_{oulad,uci,xapi}.py
-│   ├── audit_fairness.py               # Subgroup fairness audit
-│   ├── train_baselines.py              # Fixed-split baselines
-│   ├── train_mitigation_standard.py    # Reweighing + ThresholdOptimizer
-│   ├── train_mitigation_adversarial.py # Adversarial debiasing (gradient reversal)
-│   ├── generate_final_results.py       # Fixed-split comparison table
-│   ├── plot_pareto.py                  # Fairness–recall Pareto figure (OULAD)
-│   └── plot_additional_figures.py
-├── src/causal_model.py                 # Conceptual DAG figure (illustrative, not causal evidence)
+│   ├── preprocess/                     # preprocess_{oulad,xapi}.py (v2), preprocess_uci.py
+│   ├── run_oulad_experiment.py         # OULAD: student-disjoint split, 4 methods, interaction test
+│   ├── run_oulad_shap.py               # OULAD: SHAP by SES (Low vs High)
+│   ├── run_xapi_experiment.py          # xAPI: 20 independent splits, Wilcoxon tests
+│   ├── run_uci_sweep.py                # UCI: 1,440-evaluation design-sensitivity sweep
+│   ├── make_figures.py                 # Figures 2–4 from experiment outputs
+│   ├── make_tables.py                  # Tables 2, 4, 5 and UCI summaries
+│   └── run_all.sh                      # Runs the whole v2 pipeline in order
+├── src/
+│   ├── splitting.py                    # Student-disjoint / stratified splits, fold-level preprocessing
+│   ├── fairness_metrics.py             # EOD and IEOD as defined in the manuscript
+│   ├── mitigation.py                   # Reweighing, ThresholdOptimizer, adversarial network
+│   ├── provenance.py                   # run_info.json (versions, git HEAD, config)
+│   └── causal_model.py                 # Conceptual DAG figure (illustrative, not causal evidence)
+├── data/processed_v2/                  # Preprocessed v2 inputs (generated from data/raw/)
+├── results/                            # v2 outputs; RECONCILIATION.md maps them to the manuscript
+├── figures/                            # v2 figures
 ├── z3/
 │   ├── verify_guardrails.py            # Z3 verification of Deploy(m) (Table 6)
 │   └── requirements.txt
+├── legacy_v1/                          # Superseded v1 pipeline, kept for audit traceability
 ├── requirements.txt
 └── LICENSE
 ```
+
+---
+
+## Pipeline Versions
+
+- **v2 (repository root)** is the rebuilt pipeline behind the revised manuscript. It uses student-disjoint OULAD splits, preprocessing fitted on the training fold only, the manuscript's EOD and IEOD definitions, the deduplicated 20-split xAPI protocol, and the UCI design-sensitivity sweep. Every table and figure it produces is generated from experiment outputs; [`results/RECONCILIATION.md`](results/RECONCILIATION.md) maps each manuscript result to its script, configuration and output file.
+- **v1 ([`legacy_v1/`](legacy_v1/))** is the original pipeline, including `run.py`, its result files and its figures. It is kept for audit traceability only and is not the basis of the revised manuscript; [`legacy_v1/README.md`](legacy_v1/README.md) lists its known issues. Its scripts are not maintained and may need path changes to run from their new location.
 
 ---
 
@@ -139,32 +155,19 @@ pip install -r requirements.txt          # experiment pipeline
 pip install -r z3/requirements.txt       # Z3 verification (z3-solver)
 ```
 
+The v2 results were produced with Python 3.9, pandas 2.3, scikit-learn 1.5.2, xgboost 1.7.6, fairlearn 0.13, torch 2.8, shap 0.49 and statsmodels 0.14. scikit-learn must be below 1.6: with xgboost 1.7.6, fairlearn's ThresholdOptimizer fails on 1.6. Each results folder has a `run_info.json` recording the exact versions used.
+
 ### Running the experiments
 
-Download the raw data (see [Datasets](#datasets)), then:
+Download the raw data into `data/raw/` (see [Datasets](#datasets)), then run the whole v2 pipeline from the repository root:
 
 ```bash
-# Preprocess
-python scripts/preprocess/preprocess_oulad.py
-python scripts/preprocess/preprocess_uci.py
-python scripts/preprocess/preprocess_xapi.py
-
-# Baselines, audit, mitigation (repeat for --dataset uci / xapi)
-python scripts/train_baselines.py --dataset oulad
-python scripts/audit_fairness.py --dataset oulad
-python scripts/train_mitigation_standard.py --dataset oulad
-python scripts/train_mitigation_adversarial.py --dataset oulad
-
-# Fixed-split comparison and figures
-python scripts/generate_final_results.py
-python scripts/plot_pareto.py
+bash scripts/run_all.sh                  # set PYTHON=/path/to/python to choose an interpreter
 ```
 
-> **Scope note.** The scripts above implement the fixed-split pipeline (seed 42), which underlies the OULAD fixed-split comparison. Scripts for two analyses are **not yet included** in this repository and will be added in a later update:
-> - the corrected xAPI protocol (deduplication, 20 independent splits, HistGradientBoosting),
-> - the UCI design-sensitivity sweep (1,440 evaluations).
->
-> Until then, the values reported for those analyses come from the manuscript.
+This runs, in order: OULAD and xAPI preprocessing, the OULAD experiment, OULAD SHAP, the xAPI 20-split experiment, the UCI sweep, then figures and tables. Outputs go to `data/processed_v2/`, `results/`, `figures/` and `models/v2/`. The run is deterministic: repeated runs produce byte-identical outputs.
+
+`results/oulad/predictions.csv` is too large for the repository; it is listed in [`results/LARGE_FILES_MANIFEST.md`](results/LARGE_FILES_MANIFEST.md) with its checksum, is available in the Zenodo archive, and is regenerated by `run_all.sh`.
 
 ### Running the Z3 verification
 

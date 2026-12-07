@@ -1,0 +1,27 @@
+{
+  "features": [
+    "raisedhands",
+    "VisITedResources",
+    "AnnouncementsView",
+    "Discussion",
+    "StudentAbsenceDays",
+    "ParentAnsweringSurvey",
+    "ParentschoolSatisfaction"
+  ],
+  "behavioural": [
+    "raisedhands",
+    "VisITedResources",
+    "AnnouncementsView",
+    "Discussion"
+  ],
+  "binary_context": [
+    "StudentAbsenceDays",
+    "ParentAnsweringSurvey",
+    "ParentschoolSatisfaction"
+  ],
+  "target": "non-Low performance (Medium or High) = 1",
+  "n_raw": 480,
+  "n_duplicates_removed": 2,
+  "n_unique": 478,
+  "n_positive": 353
+}

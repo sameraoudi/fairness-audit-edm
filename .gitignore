@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/
+
+# Trained models — available in Zenodo archive
+models/
+
+# Raw datasets — download from original sources (see README.md, Datasets)
+data/raw/
+
+# Superseded v1 intermediate artifacts (see legacy_v1/README.md)
+data/processed/
+splits/
+
+# Local reference and scratch material, not part of the published pipeline
+experiments/
+EduFair-Z3-only/

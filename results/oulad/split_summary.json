@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "n_rows": 32593,
+  "n_students": 28785,
+  "partitions": {
+    "train": {
+      "rows": 22801,
+      "students": 20149,
+      "positives": 10761,
+      "positive_rate": 0.472,
+      "female_share": 0.451,
+      "low_ses_share": 0.2092,
+      "unknown_ses_rows": 785
+    },
+    "val": {
+      "rows": 4900,
+      "students": 4318,
+      "positives": 2321,
+      "positive_rate": 0.4737,
+      "female_share": 0.451,
+      "low_ses_share": 0.211,
+      "unknown_ses_rows": 164
+    },
+    "test": {
+      "rows": 4892,
+      "students": 4318,
+      "positives": 2303,
+      "positive_rate": 0.4708,
+      "female_share": 0.4546,
+      "low_ses_share": 0.2091,
+      "unknown_ses_rows": 162
+    }
+  },
+  "student_overlap": {
+    "train&val": 0,
+    "train&test": 0,
+    "val&test": 0
+  }
+}
