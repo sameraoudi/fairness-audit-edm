@@ -1,0 +1,83 @@
+[2026-03-31 12:03:29] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:03:30] run.py exited cleanly
+[2026-03-31 12:05:38] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:05:39] User selected: 0
+[2026-03-31 12:05:39] Phase 0: started
+[2026-03-31 12:05:39] Phase 0: complete
+[2026-03-31 12:05:39] run.py exited cleanly
+[2026-03-31 12:05:48] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:05:49] User selected: 5
+[2026-03-31 12:05:49] Phase 5: started
+[2026-03-31 12:05:49] run.py exited cleanly
+[2026-03-31 12:06:22] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:06:22] User selected: 3
+[2026-03-31 12:06:22] Phase 3: started
+[2026-03-31 12:06:23] Phase 3: DAG OK
+[2026-03-31 12:06:23] run.py exited cleanly
+[2026-03-31 12:06:28] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:06:29] User selected: 3
+[2026-03-31 12:06:29] Phase 3: started
+[2026-03-31 12:06:29] run.py exited cleanly
+[2026-03-31 12:06:40] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:06:40] User selected: 6
+[2026-03-31 12:06:40] Phase 6: started
+[2026-03-31 12:06:41] Phase 6: Pareto OK
+[2026-03-31 12:06:41] Phase 6: complete — generated=['figure2_pareto_oulad.png'] failed=[]
+[2026-03-31 12:06:41] run.py exited cleanly
+[2026-03-31 12:07:05] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:07:06] User selected: 6
+[2026-03-31 12:07:06] Phase 6: started
+[2026-03-31 12:07:06] Phase 6: Pareto OK
+[2026-03-31 12:07:07] Phase 6: plot_intersectional_heatmap OK
+[2026-03-31 12:07:07] Phase 6: plot_differential_shap OK
+[2026-03-31 12:07:08] Phase 6: plot_model_collapse OK
+[2026-03-31 12:07:08] Phase 6: complete — generated=['figure2_pareto_oulad.png', 'fig3_intersectional_heatmap.png', 'fig4_differential_shap.png', 'fig5_model_collapse.png'] failed=[]
+[2026-03-31 12:07:08] run.py exited cleanly
+[2026-03-31 12:07:17] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:07:18] User selected: 4
+[2026-03-31 12:07:18] Phase 4: started
+[2026-03-31 12:07:18] Phase 4: complete (0.0s)
+[2026-03-31 12:07:18] run.py exited cleanly
+[2026-03-31 12:07:41] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:07:42] run.py exited cleanly
+[2026-03-31 12:09:09] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:09:34] User selected: 0
+[2026-03-31 12:09:34] Phase 0: started
+[2026-03-31 12:09:34] Phase 0: complete
+[2026-03-31 12:10:23] User selected: 1
+[2026-03-31 12:10:23] Phase 1: started
+[2026-03-31 12:10:34] User selected: 2
+[2026-03-31 12:10:34] Phase 2: started
+[2026-03-31 12:12:35] User selected: 2
+[2026-03-31 12:12:35] Phase 2: started
+[2026-03-31 12:13:05] run.py exited cleanly
+[2026-03-31 12:15:43] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:16:00] User selected: 1
+[2026-03-31 12:16:00] Phase 1: started
+[2026-03-31 12:16:08] User selected: 2
+[2026-03-31 12:16:08] Phase 2: started
+[2026-03-31 12:16:29] Phase 2: audit xapi
+[2026-03-31 12:16:29] Phase 2: xapi audit OK
+[2026-03-31 12:16:29] Phase 2: complete (21.6s)
+[2026-03-31 12:16:32] User selected: 2
+[2026-03-31 12:16:32] Phase 2: started
+[2026-03-31 12:16:36] Phase 2: audit oulad
+[2026-03-31 12:16:36] Phase 2: oulad audit OK
+[2026-03-31 12:16:42] Phase 2: audit uci
+[2026-03-31 12:16:42] Phase 2: uci audit OK
+[2026-03-31 12:16:54] Phase 2: complete (21.7s)
+[2026-03-31 12:16:58] User selected: 3
+[2026-03-31 12:16:58] Phase 3: started
+[2026-03-31 12:17:08] User selected: 4
+[2026-03-31 12:17:08] Phase 4: started
+[2026-03-31 12:17:34] Phase 4: complete (26.1s)
+[2026-03-31 12:17:40] User selected: 6
+[2026-03-31 12:17:40] Phase 6: started
+[2026-03-31 12:17:41] Phase 6: Pareto OK
+[2026-03-31 12:17:41] Phase 6: plot_intersectional_heatmap OK
+[2026-03-31 12:17:42] Phase 6: plot_differential_shap OK
+[2026-03-31 12:17:42] Phase 6: plot_model_collapse OK
+[2026-03-31 12:17:42] Phase 6: complete — generated=['figure2_pareto_oulad.png', 'fig3_intersectional_heatmap.png', 'fig4_differential_shap.png', 'fig5_model_collapse.png'] failed=[]
+[2026-03-31 12:17:47] run.py exited cleanly
+[2026-03-31 12:18:25] run.py started — seed=42 — Python 3.10.12
+[2026-03-31 12:18:29] run.py exited cleanly

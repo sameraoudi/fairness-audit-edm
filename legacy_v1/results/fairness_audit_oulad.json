@@ -1,0 +1,273 @@
+{
+  "dataset": "oulad",
+  "audits": [
+    {
+      "attribute": "gender",
+      "reference_group": "0",
+      "disparities": {
+        "1": {
+          "n": 2208,
+          "dp_diff": 0.044,
+          "di_ratio": 0.9161,
+          "eod": 0.0881
+        }
+      }
+    },
+    {
+      "attribute": "ses_quintile",
+      "reference_group": "-1",
+      "disparities": {
+        "4": {
+          "n": 795,
+          "dp_diff": 0.1595,
+          "di_ratio": 0.7839,
+          "eod": 0.0536
+        },
+        "0": {
+          "n": 1024,
+          "dp_diff": 0.3348,
+          "di_ratio": 0.5464,
+          "eod": 0.0822
+        },
+        "3": {
+          "n": 867,
+          "dp_diff": 0.1856,
+          "di_ratio": 0.7485,
+          "eod": 0.0543
+        },
+        "2": {
+          "n": 957,
+          "dp_diff": 0.2261,
+          "di_ratio": 0.6937,
+          "eod": 0.0541
+        },
+        "1": {
+          "n": 1078,
+          "dp_diff": 0.2752,
+          "di_ratio": 0.6271,
+          "eod": 0.0961
+        }
+      }
+    },
+    {
+      "attribute": "age_band",
+      "reference_group": "35-55",
+      "disparities": {
+        "0-35": {
+          "n": 3479,
+          "dp_diff": 0.0864,
+          "di_ratio": 0.847,
+          "eod": 0.041
+        }
+      }
+    },
+    {
+      "attribute": "disability",
+      "reference_group": "0",
+      "disparities": {
+        "1": {
+          "n": 462,
+          "dp_diff": 0.1265,
+          "di_ratio": 0.7548,
+          "eod": 0.0466
+        }
+      }
+    },
+    {
+      "attribute": "Gender_x_SES",
+      "reference_group": "0_-1",
+      "disparities": {
+        "0_4": {
+          "n": 482,
+          "dp_diff": 0.13,
+          "di_ratio": 0.8197,
+          "eod": 0.0163
+        },
+        "1_0": {
+          "n": 515,
+          "dp_diff": 0.3271,
+          "di_ratio": 0.5465,
+          "eod": 0.1286
+        },
+        "0_0": {
+          "n": 509,
+          "dp_diff": 0.3087,
+          "di_ratio": 0.572,
+          "eod": 0.0186
+        },
+        "1_3": {
+          "n": 373,
+          "dp_diff": 0.1958,
+          "di_ratio": 0.7285,
+          "eod": 0.0994
+        },
+        "0_2": {
+          "n": 509,
+          "dp_diff": 0.2085,
+          "di_ratio": 0.7109,
+          "eod": 0.0207
+        },
+        "1_2": {
+          "n": 448,
+          "dp_diff": 0.2102,
+          "di_ratio": 0.7087,
+          "eod": 0.0769
+        },
+        "0_3": {
+          "n": 494,
+          "dp_diff": 0.1484,
+          "di_ratio": 0.7942,
+          "eod": 0.0085
+        },
+        "1_1": {
+          "n": 513,
+          "dp_diff": 0.2905,
+          "di_ratio": 0.5972,
+          "eod": 0.1486
+        },
+        "0_1": {
+          "n": 565,
+          "dp_diff": 0.2293,
+          "di_ratio": 0.6821,
+          "eod": 0.0338
+        },
+        "1_4": {
+          "n": 313,
+          "dp_diff": 0.1622,
+          "di_ratio": 0.7751,
+          "eod": 0.0928
+        }
+      }
+    }
+  ],
+  "xai": [
+    {
+      "ref_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 1.9616329669952393
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.2812691926956177
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.15942732989788055
+        }
+      ],
+      "tgt_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 2.0067484378814697
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.1775215864181519
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.16625964641571045
+        }
+      ],
+      "attribute": "gender",
+      "comparison": "0 vs 1"
+    },
+    {
+      "ref_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 1.8168680667877197
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.1394422054290771
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.1757650375366211
+        }
+      ],
+      "tgt_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 2.2493081092834473
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.3332138061523438
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.16281463205814362
+        }
+      ],
+      "attribute": "ses_quintile",
+      "comparison": "-1 vs 0"
+    },
+    {
+      "ref_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 2.282639980316162
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.3668763637542725
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.16652408242225647
+        }
+      ],
+      "tgt_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 1.8423975706100464
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.3053420782089233
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.16517865657806396
+        }
+      ],
+      "attribute": "age_band",
+      "comparison": "35-55 vs 0-35"
+    },
+    {
+      "ref_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 1.8851122856140137
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.3444632291793823
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.15738660097122192
+        }
+      ],
+      "tgt_top_features": [
+        {
+          "feature": "engagement_level",
+          "importance": 2.3058784008026123
+        },
+        {
+          "feature": "assessment_signal",
+          "importance": 1.293450951576233
+        },
+        {
+          "feature": "prior_education",
+          "importance": 0.16418954730033875
+        }
+      ],
+      "attribute": "disability",
+      "comparison": "0 vs 1"
+    }
+  ]
+}

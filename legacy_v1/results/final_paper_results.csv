@@ -1,0 +1,13 @@
+Dataset,Method,Accuracy,Recall,F1,DP_Diff,EO_Diff
+oulad,Baseline (XGBoost),0.8294,0.8535,0.8252,0.3348,0.2464
+oulad,Reweighing,0.8306,0.8565,0.8268,0.2962,0.1885
+oulad,Thresholding,0.7983,0.8908,0.8065,0.2352,0.1727
+oulad,Adversarial Debiasing,0.8169,0.8392,0.8123,0.3368,0.2013
+uci,Baseline (XGBoost),0.95,0.95,0.962,0.2783,0.25
+uci,Reweighing,0.95,0.925,0.961,0.2333,0.25
+uci,Thresholding,0.7833,0.8,0.8312,0.5,1.0
+uci,Adversarial Debiasing,0.8667,0.875,0.8974,0.4783,1.0
+xapi,Baseline (XGBoost),0.7639,0.8113,0.835,0.1617,0.4375
+xapi,Reweighing,0.7361,0.717,0.8,0.1481,0.25
+xapi,Thresholding,0.8333,0.8868,0.8868,0.0979,0.375
+xapi,Adversarial Debiasing,0.7917,0.8491,0.8571,0.1804,0.4375

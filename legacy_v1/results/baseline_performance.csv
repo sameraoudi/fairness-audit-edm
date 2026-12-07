@@ -1,0 +1,10 @@
+dataset,model,accuracy,recall,f1,roc_auc
+oulad,LogisticRegression,0.7936,0.7208,0.7672,0.8687
+oulad,RandomForest,0.7998,0.8002,0.7904,0.8919
+oulad,XGBoost,0.8294,0.8535,0.8252,0.9166
+uci,LogisticRegression,0.85,0.85,0.8831,0.9625
+uci,RandomForest,0.95,0.95,0.962,0.9862
+uci,XGBoost,0.95,0.95,0.962,0.9888
+xapi,LogisticRegression,0.7917,0.7736,0.8454,0.8893
+xapi,RandomForest,0.75,0.7358,0.8125,0.8088
+xapi,XGBoost,0.7639,0.8113,0.835,0.8188
