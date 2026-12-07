@@ -6,8 +6,18 @@ reproduces each one byte-for-byte; check with `md5sum` (Linux), `md5 -r` (macOS)
 `Get-FileHash -Algorithm MD5` (Windows).
 
 `results/oulad/predictions.csv` is generated but not committed (see `LARGE_FILES_MANIFEST.md`).
-On other platforms, files containing Adversarial-method results may differ in floating-point
-detail; see section 6 of `RECONCILIATION.md`.
+On other platforms, files containing Adversarial Debiasing results (and, in one UCI run,
+Reweighing results) may differ in floating-point detail; see section 6 of `RECONCILIATION.md`.
+
+MD5 checksums are computed on Unix line endings (LF). On Windows, pandas writes CRLF line
+endings, so checksums will differ. Compare file contents after line-ending normalisation, or use:
+
+```
+python -c "import hashlib, pathlib; print(hashlib.md5(pathlib.Path('file.csv').read_bytes().replace(b'\r\n', b'\n')).hexdigest())"
+```
+
+This applies to the text files (`.csv`, `.json`, `.md`, `.txt`); the `.npz` split files are
+binary and should match directly.
 
 ## Deterministic outputs (64)
 

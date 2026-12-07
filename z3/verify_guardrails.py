@@ -20,9 +20,10 @@ is only 0.30, showing the recall guard is necessary.
 
 The counterexample values are constructed, not taken from a single run.
 No v2 run can serve: in the UCI condition where fairness improves while recall
-fails (G3 >= 12, no G1/G2; results/uci_sweep/runs.csv), every Gender x SES test
-cell has at most 5 actual positives (G4 needs >= 50) and IEOD varies across
-splits with SD 0.16-0.30 (G5 needs <= 0.05), so such a run would also fail
+fails (G3 >= 12, no G1/G2; results/uci_sweep/runs.csv), Gender x SES test
+cells have between 2 and 12 actual positives, all well below the 50 required
+by guard G4, and IEOD varies across splits with SD 0.16-0.30 (G5 needs
+<= 0.05), so such a run would also fail
 G4 and G5 and would not isolate the recall guard. The baseline IEOD is the v2
 OULAD baseline (0.173, results/tables/table5_mitigation.md); the remaining
 values are chosen so that all guards except recall hold.

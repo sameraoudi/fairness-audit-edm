@@ -101,7 +101,7 @@ The script also reports the mean solver time for the combined query over 10,000 
 **What it proves.**
 - The encoded rule has no loophole: no combination of metric values can be authorised while violating any guard (P1–P5), or any combination of guards (P6).
 - The weakened-model counterexample shows the **recall guard** is necessary. Without it, the rule would authorise a configuration that improves IEOD (0.173 → 0.10) and passes every other guard (collapse rate 0, minimum subgroup support 200, seed SD 0.01) while recall is only 0.30.
-  - These are **constructed values**, not a single observed run. The baseline IEOD is the v2 OULAD baseline (0.173). No v2 run isolates the recall guard: in the UCI condition where Thresholding improves IEOD while recall fails (G3 ≥ 12, no G1/G2; mean IEOD 0.263, recall 0.209), test cells have at most 5 actual positives and IEOD varies across splits with SD 0.16–0.30, so those runs also fail the subgroup-support and stability guards.
+  - These are **constructed values**, not a single observed run. The baseline IEOD is the v2 OULAD baseline (0.173). No v2 run isolates the recall guard: in the UCI condition where Thresholding improves IEOD while recall fails (G3 ≥ 12, no G1/G2; mean IEOD 0.263, recall 0.209), test cells have between 2 and 12 actual positives, all well below the 50 required by the subgroup-support guard, and IEOD varies across splits with SD 0.16–0.30, so those runs also fail the subgroup-support and stability guards.
 
 **What it does not prove.**
 - Z3 checks the **internal consistency of the encoded deployment rules** only.

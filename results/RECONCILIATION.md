@@ -79,7 +79,7 @@ content. Map them before submission.
    - The 44 runs with recall = 0 predict no passes at all. They are reported as IEOD = 0, which is "perfect fairness".
    - All of these runs are at G3 ≥ 12 without G1/G2 (one is at G3 ≥ 11).
    - The manuscript should either define collapse precisely, for example as IEOD ≥ 0.9 *with* a minimum number of positives per cell, and/or recall = 0. Or it should say that degenerate solutions do occur in the hardest condition. This is also the strongest empirical argument for the recall guard.
-2. **Z3 counterexample (resolved).** The old values (0.253 / 0.412 / 0.223) did not appear in the v2 outputs. No v2 run can replace them: in the UCI condition where a method improves IEOD while recall falls below 0.70 (G3 ≥ 12, no G1/G2; 59 such runs), every Gender × SES test cell has at most 5 actual positives (G4 needs ≥ 50) and IEOD varies across splits with SD 0.16–0.30 (G5 needs ≤ 0.05), so these runs fail G4 and G5 as well as the recall guard. `z3/verify_guardrails.py` now uses constructed values that fail only the recall guard: IEOD 0.10 vs the v2 OULAD baseline 0.173, recall 0.30, collapse 0, subgroup_min 200, seed SD 0.01. Table 6 in the manuscript should be updated to match and should describe the counterexample as constructed.
+2. **Z3 counterexample (resolved).** The old values (0.253 / 0.412 / 0.223) did not appear in the v2 outputs. No v2 run can replace them: in the UCI condition where a method improves IEOD while recall falls below 0.70 (G3 ≥ 12, no G1/G2; 59 such runs), Gender × SES test cells have between 2 and 12 actual positives, all well below the 50 required by guard G4, and IEOD varies across splits with SD 0.16–0.30 (G5 needs ≤ 0.05), so these runs fail G4 and G5 as well as the recall guard. `z3/verify_guardrails.py` now uses constructed values that fail only the recall guard: IEOD 0.10 vs the v2 OULAD baseline 0.173, recall 0.30, collapse 0, subgroup_min 200, seed SD 0.01. Table 6 in the manuscript should be updated to match and should describe the counterexample as constructed.
 3. **The OULAD fixed-split IEOD is split-sensitive**: SD 0.031 across 20 student-disjoint splits. I'd report the 20-split distribution next to the seed-42 value.
 4. **`assessment_signal` is end-of-course information**: it uses non-exam assessments from the whole presentation. The OULAD models should be described as end-of-course classifiers, not early-warning systems. 6,780 registrations (20.8%) have no non-exam assessment, and the fold-level median imputation hides the fact that this missingness is strongly linked to withdrawal.
 5. **Thresholding constraint:** v2 keeps fairlearn's `equalized_odds` constraint, as in v1. The manuscript should say so, since the evaluation metric is TPR-only.
@@ -101,8 +101,9 @@ These have been moved to `legacy_v1/` (see `legacy_v1/README.md`) and are **not*
 
 Deterministic reproducibility is verified on the development platform (macOS, Python 3.9.6).
 Cross-platform validation (Windows 11, Python 3.10.11) reproduced all deterministic outputs
-exactly. Adversarial training outputs may show floating-point differences across platforms;
-aggregates agree to three decimal places and no conclusion is affected.
+exactly. Stochastic methods (Adversarial Debiasing and, in one UCI Reweighing run, Reweighing)
+may show floating-point differences across platforms; aggregates agree to three decimal places
+and no conclusion is affected.
 
 `bash scripts/run_all.sh` ends by running `z3/verify_guardrails.py` (Table 6) if
 z3-solver is installed, and prints a warning and skips it otherwise. UCI has no separate

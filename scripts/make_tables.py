@@ -17,6 +17,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Print tables containing non-ASCII characters (e.g. "≥", "×") on consoles that
+# default to cp1252 (Windows). No-op where stdout is already UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.provenance import DATA_V2, RESULTS  # noqa: E402
