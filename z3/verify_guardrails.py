@@ -14,9 +14,18 @@ What this proves
 For each guard G_i, the query  Deploy(m) AND NOT(G_i)  is UNSAT, i.e. no
 assignment of metric values can be authorised while violating that guard.
 The combined query  Deploy(m) AND (NOT G1 OR ... OR NOT G5)  is also UNSAT.
-The weakened model (recall guard removed) is SAT: it admits the UCI
-Thresholding configuration (G3 >= 12, no G1/G2) with IEOD = 0.253 and
-recall = 0.223, showing the recall guard is necessary.
+The weakened model (recall guard removed) is SAT: it admits a configuration
+that improves IEOD (0.173 -> 0.10) and passes every other guard while recall
+is only 0.30, showing the recall guard is necessary.
+
+The counterexample values are constructed, not taken from a single run.
+No v2 run can serve: in the UCI condition where fairness improves while recall
+fails (G3 >= 12, no G1/G2; results/uci_sweep/runs.csv), every Gender x SES test
+cell has at most 5 actual positives (G4 needs >= 50) and IEOD varies across
+splits with SD 0.16-0.30 (G5 needs <= 0.05), so such a run would also fail
+G4 and G5 and would not isolate the recall guard. The baseline IEOD is the v2
+OULAD baseline (0.173, results/tables/table5_mitigation.md); the remaining
+values are chosen so that all guards except recall hold.
 
 What this does NOT prove
 ------------------------
@@ -90,14 +99,25 @@ def combined_query():
     return check(deploy(), Or(*[Not(g[2]) for g in GUARDS.values()]))
 
 
+# Constructed counterexample (see module docstring): every guard except the
+# recall guard (G2) holds. ieod_baseline is the v2 OULAD baseline IEOD; the
+# other values are constructed, not observed in any single v2 run.
+COUNTEREXAMPLE = {
+    ieod_method: Q(10, 100),      # G1 holds: 0.10 < 0.173 (fairness improves)
+    ieod_baseline: Q(173, 1000),  # v2 OULAD baseline IEOD (seed 42)
+    recall_method: Q(30, 100),    # G2 fails: 0.30 < 0.70
+    collapse_rate: Q(0, 1),       # G3 holds: 0.0 <= 0.10
+    subgroup_min: 200,            # G4 holds: 200 >= 50
+    seed_std: Q(1, 100),          # G5 holds: 0.01 <= 0.05
+}
+
+
 def weakened_model():
-    """Recall guard (G2) removed; UCI Thresholding values (G3 >= 12, no G1/G2)."""
+    """Recall guard (G2) removed; constructed counterexample that fails only G2."""
     return check(
         deploy(exclude=("G2",)),
         Not(GUARDS["G2"][2]),
-        ieod_method == Q(253, 1000),
-        ieod_baseline == Q(412, 1000),
-        recall_method == Q(223, 1000),
+        *[var == val for var, val in COUNTEREXAMPLE.items()],
     )
 
 
@@ -119,7 +139,7 @@ def main() -> int:
 
     weak, cex = weakened_model()
     rows.append(("Weakened model (no recall guard)",
-                 "Deploy'(m) AND recall < 0.70, IEOD=0.253", sat, weak))
+                 "Deploy'(m) AND recall < 0.70, IEOD=0.10", sat, weak))
 
     # ---- Table 6 -----------------------------------------------------------
     w = (34, 48, 8, 8, 4)
@@ -138,7 +158,7 @@ def main() -> int:
     print(line)
 
     if cex is not None:
-        print("\nWeakened-model counterexample (admitted without the recall guard):")
+        print("\nWeakened-model counterexample (constructed values; admitted without the recall guard):")
         for var in (ieod_method, ieod_baseline, recall_method, collapse_rate, subgroup_min, seed_std):
             print(f"  {str(var):<14} = {fmt(cex.eval(var, model_completion=True))}")
 
