@@ -16,3 +16,6 @@ splits/
 # Local reference and scratch material, not part of the published pipeline
 experiments/
 EduFair-Z3-only/
+
+# Large output file — available in Zenodo archive (see results/LARGE_FILES_MANIFEST.md)
+results/oulad/predictions.csv
