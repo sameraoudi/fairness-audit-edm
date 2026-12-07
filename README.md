@@ -39,28 +39,32 @@ Raw data are not redistributed. Download them from the original sources and plac
 
 ### OULAD
 
-- The baseline shows a **gender-driven TPR gap of about 9 percentage points** (p < 0.001): the model recognises successful female students less often than successful male students.
-- The **gender × SES interaction is not significant** (p = 0.642). The data do **not** support a "double disadvantage" claim for low-SES female students beyond the additive gender effect.
-- The intersectional equal-opportunity difference (IEOD, TPR over gender × SES) is **0.110**.
+- Protocol: XGBoost on **3 features** (`prior_education`, `engagement_level`, `assessment_signal`), student-disjoint 70/15/15 split (seed 42), preprocessing fitted on the training fold only.
+- The baseline shows a **gender TPR gap of 7.9 percentage points** (female TPR 0.809 vs male 0.888; Female β = −0.555, p = 0.0001): the model recognises successful female students less often than successful male students.
+- The **gender × SES interaction is not significant** (β = −0.279, 95% CI [−0.864, 0.305], p = 0.348). The data do **not** support a "double disadvantage" claim for low-SES female students beyond the additive gender effect.
+- The intersectional equal-opportunity difference (IEOD, TPR over gender × SES) is **0.173** on the seed-42 split, and **0.136 ± 0.031 across 20 student-disjoint splits** (range 0.087–0.181), so the single-split value depends noticeably on the split.
   - An earlier version of this repository reported **0.1286** as an intersectional EOD. That was wrong. 0.1286 is a **one-sided pairwise TPR gap** between a single reference subgroup and a single target subgroup. It is not an intersectional EOD.
-- On the fixed split, **Threshold Optimization reduced disparity relative to Adversarial Debiasing**.
+- On the fixed split, **Threshold Optimization reduced disparity relative to Adversarial Debiasing** (IEOD 0.029 ± 0.015 vs 0.192 ± 0.010). Adversarial Debiasing did not improve on the baseline.
 
 ### UCI Student Performance
 
-- **No catastrophic collapse was observed** in any of the **1,440 evaluations**. Earlier versions of this repository claimed "model collapse" on UCI; that claim is withdrawn.
+- Protocol: XGBoost on **3 features** (mother's education, absences, mean of G1/G2), or 2 when G1/G2 are excluded; 1,440 evaluations (3 G3 thresholds × with/without G1/G2 × 3 SES definitions × 20 splits × 4 methods).
+- **Degenerate solutions occur in the hardest condition.** There were **6 runs with IEOD ≥ 0.9**, all at G3 ≥ 12 without G1/G2, caused by sparse test cells with only 2–4 actual positives. There were also **44 zero-recall runs** (Thresholding 22, Adversarial 22): 43 at G3 ≥ 12 without G1/G2 and 1 at G3 ≥ 11 without G1/G2. A zero-recall run predicts no passes at all and shows IEOD = 0, i.e. apparent perfect fairness.
 - The main finding is **design sensitivity**. Which mitigation method ranks best changes with:
   - the pass threshold on G3 (≥ 10, ≥ 11, ≥ 12),
   - whether prior-period grades G1/G2 are available as features,
   - the definition of SES.
-- Fairness and utility can come apart. In one condition (G3 ≥ 12, no G1/G2), Thresholding achieved **IEOD = 0.253 but recall = 0.223**: fairness looks better because the model recognises very few successful students. The recall guard in the governance framework (below) exists to reject this kind of configuration.
+- Fairness and utility can come apart. In one condition (G3 ≥ 12, no G1/G2), Thresholding achieved **IEOD = 0.263 but recall = 0.209** (means pooled over the three SES definitions): fairness looks better because the model recognises very few successful students. The recall guard in the governance framework (below) exists to reject this kind of configuration.
 
 ### xAPI-Edu-Data
 
 - Corrected protocol:
   - **2 exact duplicate rows removed** (480 → 478 unique records),
+  - **7 features** (4 behavioural counts, absence days, and two parental-involvement indicators),
+  - positive class **Medium or High** performance (vs Low),
   - **20 independent stratified 70/15/15 holdout splits** (seeds 42–61),
   - **HistGradientBoosting** baseline (not XGBoost, as stated in earlier versions).
-- **No mitigation method significantly improved gender EOD** over the baseline.
+- **No mitigation method significantly improved gender EOD** over the baseline (paired Wilcoxon tests, Holm-adjusted p ≥ 0.22).
 
 ### Explainability (SHAP)
 
@@ -96,7 +100,8 @@ The script also reports the mean solver time for the combined query over 10,000 
 
 **What it proves.**
 - The encoded rule has no loophole: no combination of metric values can be authorised while violating any guard (P1–P5), or any combination of guards (P6).
-- The weakened-model counterexample shows the **recall guard** is necessary. Without it, the rule would authorise the UCI Thresholding configuration (IEOD = 0.253, recall = 0.223), which looks fairer only because recall has collapsed.
+- The weakened-model counterexample shows the **recall guard** is necessary. Without it, the rule would authorise a configuration (IEOD = 0.253, recall = 0.223) that looks fairer only because recall has collapsed.
+  - These counterexample values come from an earlier analysis, not from the v2 pipeline outputs. The closest v2 condition (UCI Thresholding, G3 ≥ 12, no G1/G2) gives IEOD = 0.263 and recall = 0.209; see [`results/RECONCILIATION.md`](results/RECONCILIATION.md).
 
 **What it does not prove.**
 - Z3 checks the **internal consistency of the encoded deployment rules** only.
