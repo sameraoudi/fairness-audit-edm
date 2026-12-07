@@ -1,13 +1,15 @@
 # Reconciliation: manuscript tables and figures → code and outputs (pipeline v2)
 
 Every v2 number below is produced by `bash scripts/run_all.sh` from the raw data in
-`data/raw/`. A full rerun reproduced all 64 output files byte-for-byte (checked with
-MD5 checksums). Each output directory also has a `run_info.json` recording package
-versions, git HEAD and configuration.
+`data/raw/`. A full rerun reproduced all 64 deterministic output files byte-for-byte
+(checked with MD5 checksums); [`MANIFEST.md`](MANIFEST.md) lists them with their checksums.
+Each output directory also has a `run_info.json` recording package versions, git HEAD and
+configuration. Section 6 covers cross-platform reproducibility.
 
-Environment used: Python 3.9.6, numpy, pandas 2.3.3, scikit-learn 1.5.2, xgboost 1.7.6,
-fairlearn 0.13.0, torch 2.8.0, shap 0.49.1, statsmodels 0.14.6. scikit-learn must be
-below 1.6, because xgboost 1.7.6 fails inside fairlearn's ThresholdOptimizer on 1.6.
+Environment used: Python 3.9.6, numpy 2.0.2, pandas 2.3.3, scikit-learn 1.5.2, xgboost 1.7.6,
+fairlearn 0.13.0, torch 2.8.0, shap 0.49.1, statsmodels 0.14.6, scipy 1.13.1 (pinned in
+`requirements.txt`). scikit-learn must be below 1.6, because xgboost 1.7.6 fails inside
+fairlearn's ThresholdOptimizer on 1.6.
 
 ## 1. Map of artifacts
 
@@ -29,7 +31,7 @@ content. Map them before submission.
 ## 2. Protocols
 
 **OULAD** (32,593 registrations, 28,785 students)
-- **Split:** student-disjoint 70/15/15, stratified at student level on outcome × gender × SES_binary, seed 42.
+- **Split:** student-disjoint 70/15/15, stratified at student level on outcome × gender × SES_binary, seed 42. Row indices are saved in `results/oulad/split_seed42.npz` (arrays `train`, `val`, `test`); `results/oulad/split_summary.json` has the counts and overlap check.
   - Train: 22,801 rows / 20,149 students. Val: 4,900 / 4,318. Test: 4,892 / 4,318.
   - Student overlap between partitions: 0 / 0 / 0.
 - **Features:** `prior_education`, `engagement_level`, `assessment_signal`. Median imputation and scaling are fit on the training fold only.
@@ -40,9 +42,9 @@ content. Map them before submission.
 - **Mitigation groups:** gender × SES3 (Low / High / Unknown).
 - **Metrics:** EOD = |TPR_M − TPR_F|; IEOD = max − min TPR over the 4 known Gender × SES_binary cells.
 
-**xAPI** (478 unique records; raw rows 326 and 327 are exact duplicates and were removed)
+**xAPI** (478 unique records; raw rows 326 and 327 duplicate rows 322 and 323 respectively and were removed; 0-based row index)
 - 7 features: 4 behavioural counts, plus absence days and two parental-involvement indicators.
-- 20 independent stratified 70/15/15 splits (outcome × gender), seeds 42–61.
+- 20 independent stratified 70/15/15 splits (outcome × gender), seeds 42–61, saved in `results/xapi/splits/split_seed<k>.npz`.
 - HistGradientBoosting baseline; mitigation on gender.
 - Metric: EOD on gender.
 - Paired two-sided Wilcoxon signed-rank test of each method vs Baseline, with Holm correction.
@@ -94,3 +96,15 @@ These have been moved to `legacy_v1/` (see `legacy_v1/README.md`) and are **not*
   - `legacy_v1/figures/fig4_differential_shap.png` (typed-in SHAP values, including a "Demographics" feature the model never had)
   - `legacy_v1/figures/fig5_model_collapse.png` (synthetic curve)
 - `legacy_v1/figures/fig4_model_collapse.png` comes from v1 per-epoch logs of the old UCI setup.
+
+## 6. Reproducibility across platforms
+
+Deterministic reproducibility is verified on the development platform (macOS, Python 3.9.6).
+Cross-platform validation (Windows 11, Python 3.10.11) reproduced all deterministic outputs
+exactly. Adversarial training outputs may show floating-point differences across platforms;
+aggregates agree to three decimal places and no conclusion is affected.
+
+`bash scripts/run_all.sh` ends by running `z3/verify_guardrails.py` (Table 6) if
+z3-solver is installed, and prints a warning and skips it otherwise. UCI has no separate
+preprocessing step: `scripts/run_uci_sweep.py` builds features, targets and SES from
+`data/raw/uci/student-mat.csv` for each condition.

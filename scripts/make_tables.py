@@ -35,7 +35,7 @@ def write(df: pd.DataFrame, name: str, note: str = "") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / f"{name}.csv", index=False)
     md = df.to_markdown(index=False)
-    (OUT / f"{name}.md").write_text(md + (f"\n\n{note}\n" if note else "\n"))
+    (OUT / f"{name}.md").write_text(md + (f"\n\n{note}\n" if note else "\n"), encoding="utf-8")
     print(f"\n## {name}\n{md}")
 
 
@@ -66,7 +66,7 @@ def table2() -> None:
     # xAPI
     d = DATA_V2 / "xapi"
     y = pd.read_csv(d / "y.csv")["y"]; s = pd.read_csv(d / "sensitive.csv", dtype={"gender": str})
-    meta = json.loads((d / "feature_metadata.json").read_text())
+    meta = json.loads((d / "feature_metadata.json").read_text(encoding="utf-8"))
     rows.append({"Dataset": "xAPI", "Records": len(y), "Unique students": f"{len(y)} (480 raw − {meta['n_duplicates_removed']} duplicates)",
                  "Pass (Y=1)": int(y.sum()), "Pass %": f"{100 * y.mean():.1f}",
                  "Features": len(meta["features"]), "Female %": f"{100 * (s.gender == '1').mean():.1f}",
@@ -79,7 +79,7 @@ def table4() -> None:
     t = pd.read_csv(RESULTS / "oulad" / "interaction_test.csv")
     t = t.assign(**{"95% CI": [f"[{a:.3f}, {b:.3f}]" for a, b in zip(t.CI95_low, t.CI95_high)]})
     t = t[["term", "beta", "SE", "z", "p", "95% CI"]].round({"beta": 3, "SE": 3, "z": 2, "p": 4})
-    txt = (RESULTS / "oulad" / "interaction_test.txt").read_text().splitlines()[1]
+    txt = (RESULTS / "oulad" / "interaction_test.txt").read_text(encoding="utf-8").splitlines()[1]
     write(t, "table4_interaction", f"OULAD baseline, student-disjoint test fold. {txt}")
 
 
@@ -108,7 +108,7 @@ def table5() -> None:
     u = pd.read_csv(RESULTS / "uci_sweep" / "runs.csv")
     for m in METHODS:
         r = u[u.method == m]
-        rows.append({"Dataset": "UCI (all 360 conditions)", "Method": m, "Runs": len(r),
+        rows.append({"Dataset": "UCI: 18 design conditions × 20 splits (360 evaluations per method)", "Method": m, "Runs": len(r),
                      "Accuracy": fmt(r.accuracy.mean(), r.accuracy.std()),
                      "Recall": fmt(r.recall.mean(), r.recall.std()),
                      "EOD (gender)": fmt(r.EOD_gender.mean(), r.EOD_gender.std()),

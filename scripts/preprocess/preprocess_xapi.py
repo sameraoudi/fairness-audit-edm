@@ -8,7 +8,8 @@ Target        : non-Low performance (Medium or High) -> 1; Low -> 0.
                 (Class: M/H -> 1, L -> 0. 353 of 478 unique records are positive.)
 
 v2 changes (manuscript revision, Education Sciences):
-  - Exact duplicate rows are removed (480 raw -> 478 unique records).
+  - Exact duplicate rows are removed (480 raw -> 478 unique records): raw rows
+    326 and 327 duplicate rows 322 and 323 respectively (0-based row index).
   - 7 predictive features are exported instead of 1 (see FEATURES).
   - No scaler or imputer is fit here; scaling (only needed for the
     adversarial network) is fit per training fold downstream.

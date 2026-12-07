@@ -2,7 +2,7 @@
 """xAPI 20-split experiment (v2).
 
 Design
-  Data         478 unique records (2 exact duplicates removed), 7 features,
+  Data         478 unique records (raw rows 326 and 327 duplicate rows 322 and 323 respectively; removed), 7 features,
                target = non-Low performance (Medium or High)
   Splits       20 independent stratified 70/15/15 holdouts, seeds 42..61,
                stratified on outcome x gender
