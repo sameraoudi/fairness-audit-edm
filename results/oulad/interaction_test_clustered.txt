@@ -1,0 +1,11 @@
+OULAD baseline interaction regression with student-cluster-robust SEs
+Model: logit(correctly identified) ~ Female + Low_SES + Female x Low_SES
+Regression N = 2199 actual-positive test rows from 2079 students (clusters = id_student)
+Test-fold registrations per student (all test rows): 1: 3784, 2: 499, 3: 30, 4: 5
+Regression rows per student: 1: 1959, 2: 120
+
+            term    beta     SE  SE_clustered       z  z_clustered      p  p_clustered  CI95_low  CI95_high  CI95_low_clustered  CI95_high_clustered
+           const  2.1264 0.1037        0.1042 20.4972      20.4078 0.0000       0.0000    1.9231     2.3297              1.9222               2.3306
+          Female -0.5549 0.1382        0.1388 -4.0161      -3.9990 0.0001       0.0001   -0.8257    -0.2841             -0.8269              -0.2829
+         Low_SES -0.3475 0.2360        0.2338 -1.4724      -1.4866 0.1409       0.1371   -0.8102     0.1151             -0.8057               0.1107
+Female_x_Low_SES -0.2795 0.2981        0.2970 -0.9376      -0.9409 0.3484       0.3468   -0.8637     0.3047             -0.8617               0.3027

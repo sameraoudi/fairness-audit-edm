@@ -12,6 +12,7 @@ PY="${PYTHON:-python}"
 # sweep. (scripts/preprocess/preprocess_uci.py writes the v1 artifacts in data/processed/uci/,
 # which no v2 script reads.)
 "$PY" scripts/run_oulad_experiment.py          # -> results/oulad, models/v2/oulad
+"$PY" scripts/run_oulad_interaction_clustered.py # -> results/oulad/interaction_test_clustered.*
 "$PY" scripts/run_oulad_shap.py                # -> results/shap
 "$PY" scripts/run_xapi_experiment.py           # -> results/xapi
 "$PY" scripts/run_uci_sweep.py                 # -> results/uci_sweep (1,440 evaluations)

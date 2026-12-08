@@ -2,7 +2,8 @@
 
 Every v2 number below is produced by `bash scripts/run_all.sh` from the raw data in
 `data/raw/`. A full rerun reproduced all 64 deterministic output files byte-for-byte
-(checked with MD5 checksums); [`MANIFEST.md`](MANIFEST.md) lists them with their checksums.
+(checked with MD5 checksums), and the 2 clustered-SE outputs added since are also
+deterministic; [`MANIFEST.md`](MANIFEST.md) lists them with their checksums.
 Each output directory also has a `run_info.json` recording package versions, git HEAD and
 configuration. Section 6 covers cross-platform reproducibility.
 
@@ -16,7 +17,7 @@ fairlearn's ThresholdOptimizer on 1.6.
 | Manuscript item | Output file(s) | Script | Configuration |
 |---|---|---|---|
 | **Table 2**: dataset descriptives | `results/tables/table2_descriptives.{csv,md}` | `scripts/make_tables.py` | Reads `data/processed_v2/` and the raw UCI file |
-| **Table 4**: Gender × SES interaction test | `results/tables/table4_interaction.{csv,md}` ← `results/oulad/interaction_test.{csv,txt}`, `interaction_cells.csv` | `scripts/run_oulad_experiment.py` | Baseline XGBoost, student-disjoint test fold (seed 42); actual positives with known gender and SES (N = 2,199); `logit(correct) ~ Female + Low_SES + Female×Low_SES` |
+| **Table 4**: Gender × SES interaction test | `results/tables/table4_interaction.{csv,md}` ← `results/oulad/interaction_test_clustered.{csv,txt}`, `interaction_test.{csv,txt}`, `interaction_cells.csv` | `scripts/run_oulad_experiment.py` (predictions, unclustered fit), `scripts/run_oulad_interaction_clustered.py` (clustered SEs) | Baseline XGBoost, student-disjoint test fold (seed 42); actual positives with known gender and SES (N = 2,199 rows from 2,079 students); `logit(correct) ~ Female + Low_SES + Female×Low_SES`. Table 4 reports student-cluster-robust SEs (cluster = `id_student`), because 120 students contribute 2 rows each; unclustered SE and p are shown alongside |
 | **Table 5**: mitigation comparison | `results/tables/table5_mitigation.{csv,md}` ← `results/oulad/metrics_runs.csv`, `results/xapi/metrics_runs.csv`, `results/xapi/wilcoxon_vs_baseline.csv`, `results/uci_sweep/runs.csv` | `scripts/make_tables.py` | See section 2 |
 | UCI design-sensitivity results | `results/tables/uci_sweep_summary.md`, `uci_sweep_collapse.md`; `results/uci_sweep/summary_by_condition.csv`, `method_rankings.csv`, `runs.csv` (1,440 rows) | `scripts/run_uci_sweep.py` | 20 splits × 3 thresholds × 2 feature sets × 3 SES definitions × 4 methods |
 | **Table 6**: Z3 guardrails | stdout of `z3/verify_guardrails.py` | `z3/verify_guardrails.py` | Weakened-model counterexample uses constructed values (IEOD 0.10 vs v2 OULAD baseline 0.173, recall 0.30, collapse 0, subgroup_min 200, seed SD 0.01) that fail only the recall guard; see section 4 |
@@ -62,7 +63,7 @@ content. Map them before submission.
 |---|---|---|---|
 | OULAD baseline IEOD | 0.110 (row-level split) | **0.173** (student-disjoint, seed 42); 0.136 ± 0.031 over 20 splits (range 0.087–0.181) | **Changed.** The fixed-split IEOD depends heavily on the split |
 | OULAD gender TPR gap | ~9 pp | **7.9 pp** (0.888 vs 0.809); Female β = −0.555, p = 0.0001 | Direction and significance hold; size is smaller |
-| OULAD Gender × SES interaction | p = 0.642 | **p = 0.348** (β = −0.279) | Still not significant; the "no double disadvantage" conclusion holds |
+| OULAD Gender × SES interaction | p = 0.642 | **p = 0.347** (β = −0.279, student-clustered SE; 0.348 unclustered) | Still not significant; the "no double disadvantage" conclusion holds. Female main effect p = 0.0001 with or without clustering |
 | OULAD: Thresholding vs Adversarial | Thresholding reduced disparity | IEOD 0.029 ± 0.015 vs 0.192 ± 0.010; EOD 0.014 vs 0.124 | Holds |
 | OULAD: does Adversarial help? | — | It *worsens* both metrics vs Baseline (IEOD 0.192 vs 0.173; EOD 0.124 vs 0.079) | New finding |
 | xAPI: no method improves gender EOD | No significant improvement | Baseline 0.060 ± 0.056. Reweighing p = 0.858, Thresholding p = 0.074 (in the *worse* direction), Adversarial p = 1.000; Holm-adjusted p ≥ 0.22 | Holds |

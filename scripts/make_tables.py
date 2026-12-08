@@ -81,11 +81,22 @@ def table2() -> None:
 
 
 def table4() -> None:
-    t = pd.read_csv(RESULTS / "oulad" / "interaction_test.csv")
-    t = t.assign(**{"95% CI": [f"[{a:.3f}, {b:.3f}]" for a, b in zip(t.CI95_low, t.CI95_high)]})
-    t = t[["term", "beta", "SE", "z", "p", "95% CI"]].round({"beta": 3, "SE": 3, "z": 2, "p": 4})
+    # Student-cluster-robust SEs (scripts/run_oulad_interaction_clustered.py); the
+    # coefficients are identical to the independent-rows fit in interaction_test.csv.
+    c = pd.read_csv(RESULTS / "oulad" / "interaction_test_clustered.csv")
+    t = pd.DataFrame({
+        "term": c.term, "beta": c.beta.round(3),
+        "SE (clustered)": c.SE_clustered.round(3), "z (clustered)": c.z_clustered.round(2),
+        "p (clustered)": c.p_clustered.round(4),
+        "95% CI (clustered)": [f"[{a:.3f}, {b:.3f}]" for a, b in zip(c.CI95_low_clustered, c.CI95_high_clustered)],
+        "SE (unclustered)": c.SE.round(3), "p (unclustered)": c.p.round(4),
+    })
     txt = (RESULTS / "oulad" / "interaction_test.txt").read_text(encoding="utf-8").splitlines()[1]
-    write(t, "table4_interaction", f"OULAD baseline, student-disjoint test fold. {txt}")
+    clus = (RESULTS / "oulad" / "interaction_test_clustered.txt").read_text(encoding="utf-8").splitlines()[2]
+    write(t, "table4_interaction",
+          f"OULAD baseline, student-disjoint test fold. {txt}. {clus}. Standard errors, z, p and CIs are "
+          "cluster-robust by student (a student can contribute several registrations to the test fold); "
+          "unclustered SE and p are shown for comparison.")
 
 
 def table5() -> None:
